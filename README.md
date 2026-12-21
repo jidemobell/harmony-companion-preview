@@ -2,45 +2,48 @@
 
 > **A focused music-theory and harmony companion for guitarists. You type a chord progression; it tells you what is going on and what you could play instead.**
 
-**Status:** Working app — web and desktop from one codebase · 479 automated tests passing
+**Live:** [harmonycompanion.atensai.com](https://harmonycompanion.atensai.com) — free to try, no account, no install
+
+![Harmony Companion — the bench](assets/bench.png)
 
 ## The idea
 
 Learning harmony on guitar usually means abstract theory on one side and a fretboard on the other. Harmony Companion sits in the middle: you build a progression as a line of chord blocks, hear it, and read why it works — with no staff, no bar lines and no notation to learn.
 
-The analysis engine is **deterministic**. Every chord reading, key, scale and suggestion comes from a named music-theory rule, so every answer can be checked by hand. AI is kept for later: proposing and explaining creative alternatives, never doing the chord parsing or scale calculations.
+The analysis engine is **deterministic**. Every chord reading, key, scale and line comes from a named music-theory rule, so every answer can be checked by hand. No language model is doing the chord parsing or the theory.
 
 ```text
 Gm7  –  Emaj  –  Ebm7
 ```
 
-## What it does
+## Three surfaces
 
-- **Progression editor** — chord blocks with per-chord parse readout, roman numeral and length in beats
-- **Key panel** — detected key, confidence, alternative keys you can switch to, and warnings
-- **Ideas** — flavour, passing, substitution and turnaround chords, each with its reason and a *Hear it* button
-- **Scales** — suggested scales per chord with chord tones, guide tones and avoid notes highlighted
-- **Voice leading** — shared notes and shortest-path motion between chords
-- **Reading a progression** — "what this is" comes before "what to do about it"
-- **Playback** — Web Audio synth with tempo, chord length and looping; six guitar voices
-- **Rhythm & strumming** — 32 strumming patterns across eight idioms, with playback that actually strums
-- **Licks & library** — generated licks with difficulty tiers, fingering diagrams and fretboard positions; original starter licks written as TAB
-- **Improvisation & solo plans** — how to sustain a line over changes as concrete moves, with the notes for the chords on screen
-- **Song forms** — nine whole forms, from a 12-bar blues to a 32-bar AABA, with a roadmap that follows the playing
-- **Tab checker & shareable links** — paste any tab and have it read back; a tab travels in the address bar
-- **Listening** — press *Listen*, play a progression, and the app hears the chords and writes them down as editable chips (single-note tuner included)
-- **AI lines** — built and wired behind a future paid tier: the model proposes, the engine validates and explains; a line it cannot justify is refused with its reasons
+### The bench — `harmonycompanion.atensai.com`
 
-Every suggestion explains why it works:
+The main workspace: the pattern, its sound, and the chord you are standing on.
 
-```text
-Suggestion: D7 -> Gm7
-Reason: D7 is the dominant of Gm7. Its major 3rd, F#, is a semitone below G and
-  pulls straight into it, so the chord sounds like it is leaning. Written as V7,
-  it is not part of G minor — which is exactly why it sounds like a brief trip
-  outside the key.
-Play: D7 - Gm7
-```
+- **Progression editor** — chord blocks you edit directly, each showing what it was understood as, its roman numeral and how many beats it lasts
+- **Detected key** — a best-fit key with confidence, alternatives you can switch to, and plain warnings when the chords are ambiguous
+- **Chord panel** — what the chord is, the notes it contains, the 3rd and 7th to aim for, and the scales that fit with a reason
+- **Voice leading** — how the chord moves to the next: which notes move, which stay, and whether the join sounds inevitable
+- **Lines over each chord** — how to improvise over the changes: aim at one note per chord, land on guide tones, and see the notes with their string and fret
+- **Playback** — Web Audio synthesis with tempo, feel and a transport that keeps the progression steady
+- **Progression library** — 32 progressions and 12 song forms to start from, with a roadmap that follows the playing
+- **MIDI import** — read a MIDI export from Chordify, a DAW or a phone app
+- **Hear a progression** *(experimental)* — play into your microphone and the app writes the chords it heard — needs HTTPS, which the live site has
+- **Save** — keep progressions you want to return to
+
+### The engine — `#/translate=…`
+
+"Bring a pattern. Leave with more of it." Paste a progression from a chord site, lead sheet or your own head: every chord is named, then opened up — the notes it can take, the chords it can become, and the reason for each.
+
+![Harmony Companion — the engine](assets/engine.png)
+
+### The checker — `#check`
+
+"What does this tab actually say?" Paste any tab and it is read back to you: the notes it means, how far apart they are, which scales they fit, and whether the words around it match the music. It works while you paste.
+
+![Harmony Companion — the checker](assets/checker.png)
 
 ## Design intent
 
@@ -49,35 +52,29 @@ Play: D7 - Gm7
 - **Length lives on the chord, not in a separate timeline**
 - **Every answer is explainable** — the explanation text matters as much as the chords
 
-## Architecture at a glance
+## Tech at a glance
 
-```text
-Tauri 2 desktop shell (Rust)
-        │
-        ▼
-React 19 + TypeScript frontend
-        ├── engine/      deterministic harmony analysis (pure, no I/O)
-        ├── audio/       Web Audio synthesis for auditioning
-        └── components/  the panels
-```
-
-One toolchain, a small binary, and the same app in the browser or on the desktop.
+| Layer | What it is |
+|---|---|
+| UI | React 19 + TypeScript, built with Vite |
+| Harmony engine | Pure TypeScript — deterministic analysis, no I/O |
+| Sound | Web Audio synthesis for chords, lines and the band |
+| Notation | `tonal` for chord parsing, scales and note spelling |
+| Tests | Vitest — 750 tests across 55 files |
 
 ## Status
 
-- Verified 2026-09-20: 479 tests pass, type-check and production build clean; the app has been driven end to end in a real browser — audio, six distinct guitar voices, chord listening, song forms and the microphone flow
-- Listening has been verified against synthesised harmonic series; a real guitar through a real microphone is the next real-world test
-- Web deployment (host, domain, HTTPS, accounts, billing) is still open
-- MIDI export and MIDI output are not started
-- The shape of the paid product — licks, the library, or generation — is still undecided
-
-## Demo
-
-The app is not publicly hosted yet. For an early demo or walkthrough, open an issue here or reach [@jidemobell on GitHub](https://github.com/jidemobell).
+- **Live** at [harmonycompanion.atensai.com](https://harmonycompanion.atensai.com), served over HTTPS (required for the microphone)
+- 750 automated tests passing; type-check and production build clean
+- Verified end to end in a real browser — the bench, the engine and the checker
+- **Experimental:** "Hear a progression" listens through the microphone; chord recognition has been verified against synthesised audio, and a real guitar through a real microphone is the next real-world test
+- **Not yet:** MIDI export and MIDI output, accounts, billing, native mobile apps
 
 ## Source code
 
-The source code for Harmony Companion is **private**. This repository is a public preview containing documentation only.
+The source code for Harmony Companion is **private**. This repository is a public preview containing documentation and screenshots only.
+
+For questions, feedback or a walkthrough, open an issue here or reach [@jidemobell on GitHub](https://github.com/jidemobell).
 
 ---
 
