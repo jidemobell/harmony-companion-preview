@@ -2,7 +2,7 @@
 
 > **A focused music-theory and harmony companion for guitarists. You type a chord progression; it tells you what is going on and what you could play instead.**
 
-**Live:** [harmonycompanion.atensai.com](https://harmonycompanion.atensai.com) — free to try, no account, no install
+**Live:** [harmonycompanion.atensai.com](https://harmonycompanion.atensai.com) · [**Open the app →**](https://harmonycompanion.atensai.com/app/) — free to try, no account, no install
 
 ![Harmony Companion — the bench](assets/bench.png)
 
@@ -18,7 +18,7 @@ Gm7  –  Emaj  –  Ebm7
 
 ## Three surfaces
 
-### The bench — `harmonycompanion.atensai.com`
+### The bench — `harmonycompanion.atensai.com/app/`
 
 The main workspace: the pattern, its sound, and the chord you are standing on.
 
@@ -64,7 +64,7 @@ The main workspace: the pattern, its sound, and the chord you are standing on.
 
 ## Status
 
-- **Live** at [harmonycompanion.atensai.com](https://harmonycompanion.atensai.com), served over HTTPS (required for the microphone)
+- **Live** at [harmonycompanion.atensai.com](https://harmonycompanion.atensai.com) (landing) and [harmonycompanion.atensai.com/app/](https://harmonycompanion.atensai.com/app/) (the app), served over HTTPS (required for the microphone)
 - 750 automated tests passing; type-check and production build clean
 - Verified end to end in a real browser — the bench, the engine and the checker
 - **Experimental:** "Hear a progression" listens through the microphone; chord recognition has been verified against synthesised audio, and a real guitar through a real microphone is the next real-world test
